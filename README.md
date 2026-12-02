@@ -43,19 +43,40 @@ Using `genreId` instead of embedding genre data in each book is better because:
    npm install
    ```
 
-2. Create and sync the database:
+2. Copy `.env.example` to `.env` and set a long, random `JWT_SECRET`.
+
+3. Create and sync the database:
    ```bash
    npx prisma db push
    ```
 
-3. Run the seed script to insert initial genre and book data:
+4. Run the seed script to insert initial genre and book data:
    ```bash
    npm run seed
    ```
 
+5. Start the API:
+   ```bash
+   npm run start:dev
+   ```
+
+The API listens on port `3000` by default; set `PORT` to override it.
+
+## API
+
+- `POST /auth/register` and `POST /auth/login` issue bearer JWTs.
+- `GET /users/profile` returns the authenticated account.
+- `/genres` supports `GET`, `POST`, `GET /:id`, `PATCH /:id`, and `DELETE /:id`.
+- `/books` supports `GET`, `POST`, `GET /:id`, `PATCH /:id`, and `DELETE /:id`.
+- `GET /books` accepts `genreId`, `search` (matches title or author), `page` (default `1`), and `limit` (default `10`, maximum `100`).
+- Book creation, updates, and deletion require a `LIBRARIAN` bearer token. Registration always creates `PATRON` accounts; assign librarian roles through a trusted administrative process.
+
+Import [docs/postman_collection.json](docs/postman_collection.json) into Postman for example requests.
+
 ## Useful commands
 
 ```bash
+npm run build
 npx prisma validate
 npx prisma studio
 npx prisma generate
