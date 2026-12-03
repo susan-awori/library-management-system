@@ -62,6 +62,17 @@ Using `genreId` instead of embedding genre data in each book is better because:
 
 The API listens on port `3000` by default; set `PORT` to override it.
 
+## Catalog client
+
+The patron-facing React catalog is in `client/`. With the API running, start the client with:
+
+```bash
+npm install --prefix client
+npm run dev --prefix client
+```
+
+The Vite client reads `VITE_API_URL` from `client/.env` (default: `http://localhost:3000`).
+
 ## API
 
 - `POST /auth/register` and `POST /auth/login` issue bearer JWTs.
