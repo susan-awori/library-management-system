@@ -45,12 +45,13 @@ Using `genreId` instead of embedding genre data in each book is better because:
 
 2. Copy `.env.example` to `.env` and set a long, random `JWT_SECRET`.
 
-3. Create and sync the database:
+3. Apply the database migrations:
    ```bash
-   npx prisma db push
+   npx prisma migrate dev
    ```
+   For an existing database created from the original schema, baseline it once with `npx prisma migrate resolve --applied 0_init` before applying later migrations. Only do this when its tables match the original schema.
 
-4. Run the seed script to insert initial genre and book data:
+4. Run the seed script to insert the initial genres, books, and library spaces:
    ```bash
    npm run seed
    ```
@@ -72,8 +73,7 @@ npm run dev --prefix client
 ```
 
 The Vite client reads `VITE_API_URL` from `client/.env` (default: `http://localhost:3000`).
-The catalog includes a browser-persisted reading list and API-backed login/registration.
-The protected space-booking page is currently UI-only because the API has no booking endpoint.
+The catalog includes a browser-persisted reading list, API-backed login/registration and borrow requests, and a protected space-booking page.
 
 ## API
 
@@ -82,6 +82,9 @@ The protected space-booking page is currently UI-only because the API has no boo
 - `/genres` supports `GET`, `POST`, `GET /:id`, `PATCH /:id`, and `DELETE /:id`.
 - `/books` supports `GET`, `POST`, `GET /:id`, `PATCH /:id`, and `DELETE /:id`.
 - `GET /books` accepts `genreId`, `search` (matches title or author), `page` (default `1`), and `limit` (default `10`, maximum `100`).
+- Authenticated patrons can submit a reading list with `POST /borrow-requests` using `{ "bookIds": [1, 2] }`. Each book creates a separate pending request. Librarians can list requests with `GET /borrow-requests` and update their status with `PATCH /borrow-requests/:id`.
+- Marking a request `BORROWED` starts a 14-day loan. Returning it late charges one currency unit per started overdue day; this rate is configured in `BorrowRequestsService`.
+- Authenticated patrons can list spaces with `GET /bookings/spaces` and create bookings with `POST /bookings`. Overlapping bookings for the same space are rejected. Librarians can view bookings with `GET /bookings`.
 - Book creation, updates, and deletion require a `LIBRARIAN` bearer token. Registration always creates `PATRON` accounts; assign librarian roles through a trusted administrative process.
 
 Import [docs/postman_collection.json](docs/postman_collection.json) into Postman for example requests.
@@ -90,11 +93,13 @@ Import [docs/postman_collection.json](docs/postman_collection.json) into Postman
 
 ```bash
 npm run build
+npm test
 npx prisma validate
+npx prisma migrate status
 npx prisma studio
 npx prisma generate
 ```
 
 ## Notes
 
-The project uses a SQLite database configured in `.env` via `DATABASE_URL="file:./dev.db"`.
+The project uses a SQLite database configured in `.env` via `DATABASE_URL="file:../../dev.db"`; the path is relative to `api/prisma/schema.prisma`.
