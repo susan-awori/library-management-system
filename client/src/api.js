@@ -1,7 +1,17 @@
 const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '');
 
-export async function fetchApi(path, { signal } = {}) {
-  const response = await fetch(`${API_URL}${path}`, { signal });
+export async function fetchApi(path, { signal, method = 'GET', body, token } = {}) {
+  const headers = {};
+  const request = { method, signal, headers };
+  if (body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+    request.body = JSON.stringify(body);
+  }
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  const response = await fetch(`${API_URL}${path}`, request);
   if (!response.ok) {
     let message = `Request failed (${response.status})`;
     try {

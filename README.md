@@ -72,6 +72,8 @@ npm run dev --prefix client
 ```
 
 The Vite client reads `VITE_API_URL` from `client/.env` (default: `http://localhost:3000`).
+The catalog includes a browser-persisted reading list and API-backed login/registration.
+The protected space-booking page is currently UI-only because the API has no booking endpoint.
 
 ## API
 

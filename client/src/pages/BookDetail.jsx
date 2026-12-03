@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { fetchApi } from '../api.js';
+import { useReadingList } from '../context/ReadingListContext.jsx';
 
 export default function BookDetail() {
   const { id } = useParams();
+  const { books, addBook, removeBook } = useReadingList();
   const [book, setBook] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const isSaved = books.some((savedBook) => String(savedBook.id) === String(id));
 
   useEffect(() => {
     const controller = new AbortController();
@@ -85,7 +88,17 @@ export default function BookDetail() {
               <dd>OS-{String(book.id).padStart(4, '0')}</dd>
             </div>
           </dl>
-          <Link className="button-primary" to="/">Explore more books <span aria-hidden="true">→</span></Link>
+          <div className="detail-actions">
+            <Link className="button-primary" to="/">Explore more books <span aria-hidden="true">→</span></Link>
+            <button
+              className="button-secondary"
+              type="button"
+              aria-pressed={isSaved}
+              onClick={() => (isSaved ? removeBook(id) : addBook(book))}
+            >
+              {isSaved ? 'Remove from reading list' : 'Add to reading list'}
+            </button>
+          </div>
         </div>
       </article>
     </div>
