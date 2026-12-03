@@ -12,6 +12,14 @@ async function main() {
   const mystery = await prisma.genre.create({ data: { name: 'Mystery' } });
   const history = await prisma.genre.create({ data: { name: 'History' } });
 
+  for (const name of ['Quiet Study Room', 'Group Study Room', 'Reading Lounge']) {
+    await prisma.space.upsert({
+      where: { name },
+      update: {},
+      create: { name, capacity: name === 'Group Study Room' ? 8 : 2 },
+    });
+  }
+
   await prisma.book.createMany({
     data: [
       { title: 'The Hobbit', author: 'J.R.R. Tolkien', isbn: '9780000000001', totalCopies: 3, genreId: fantasy.id },
